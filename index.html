@@ -237,7 +237,10 @@ transition:opacity .32s var(--ease);
 .soft-backdrop.is-ctx{
 z-index:260;
 background:var(--ctx-dim);
-transition:opacity .34s var(--ease);
+transition:opacity .38s var(--ease-fluid);
+}
+.soft-backdrop.is-ctx.is-open{
+transition:opacity .48s var(--ease);
 }
 
 .brand-mark{
@@ -625,7 +628,7 @@ background:var(--plate);
 border:1px solid var(--line);
 box-shadow:var(--plate-shadow);
 overflow:hidden;
-transition:transform .36s var(--ease),background-color .28s var(--ease),border-color .28s var(--ease),box-shadow .36s var(--ease);
+transition:transform .46s var(--ease),background-color .34s var(--ease),border-color .34s var(--ease),box-shadow .46s var(--ease);
 }
 @media (min-width:900px){.plate{min-height:142px;padding:16px 16px 16px;border-radius:24px}}
 @media (hover:hover){
@@ -637,11 +640,11 @@ body[data-view="grid"]:not(.is-view-morphing) .plate:active{transform:scale(.972
 .plate.is-menu-open{
 background:var(--plate-open);
 border-color:var(--glass-border-strong);
-transform:scale(1.018);
-box-shadow:0 20px 44px -16px rgba(0,0,0,.50);
+transform:scale(1.016);
+box-shadow:0 22px 48px -18px rgba(0,0,0,.52);
 }
 :root[data-theme="light"] .plate.is-menu-open{
-box-shadow:0 20px 42px -16px rgba(20,20,22,.18);
+box-shadow:0 22px 46px -18px rgba(20,20,22,.19);
 }
 .plate.is-hidden{display:none}
 .plate:has(.plate-link:focus-visible){outline:2px solid var(--fg);outline-offset:2px}
@@ -657,7 +660,7 @@ body.is-view-morphing .row-glider{opacity:0!important}
 
 .plate-actions{position:absolute;top:11px;right:10px;z-index:3;display:flex;align-items:center;gap:1px}
 @media (min-width:900px){.plate-actions{top:12px;right:11px;gap:2px}}
-.act-btn{position:relative;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;color:var(--fg-3);transition:transform .28s var(--ease),background-color .2s var(--ease),color .2s var(--ease),opacity .24s var(--ease)}
+.act-btn{position:relative;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;color:var(--fg-3);transition:transform .28s var(--ease),background-color .22s var(--ease),color .22s var(--ease),opacity .26s var(--ease)}
 .act-btn svg{width:15px;height:15px}
 @media (hover:hover){.act-btn.more-btn{opacity:.48}.act-btn:hover{background:var(--well-hover);color:var(--fg);opacity:1}}
 .act-btn:active{transform:scale(.86)}
@@ -906,6 +909,7 @@ gap:13px;
 padding:10px 12px 12px;
 border-bottom:1px solid var(--ctx-line);
 margin-bottom:4px;
+will-change:opacity,transform;
 }
 .ctx-head strong{
 flex:1;
@@ -935,7 +939,8 @@ font-weight:520;
 letter-spacing:-.015em;
 color:var(--fg);
 text-align:left;
-transition:background-color .2s var(--ease),color .2s var(--ease),transform .24s var(--ease);
+will-change:opacity,transform;
+transition:background-color .2s var(--ease),color .2s var(--ease);
 }
 .ctx-item + .ctx-item::before{
 content:"";
@@ -950,7 +955,7 @@ pointer-events:none;
 .ctx-item:hover::before,.ctx-item:hover + .ctx-item::before,.ctx-item:active::before,.ctx-item:active + .ctx-item::before{opacity:0}
 .ctx-item svg{width:17.5px;height:17.5px;color:var(--fg-2);flex-shrink:0;transition:color .2s var(--ease),transform .26s var(--ease)}
 @media (hover:hover){.ctx-item:hover{background:var(--ctx-item-hover)}}
-.ctx-item:active{background:var(--ctx-item-hover);transform:scale(.975)}
+.ctx-item:active{background:var(--ctx-item-hover)}
 .ctx-item.is-fav{color:var(--brass)}
 .ctx-item.is-fav svg{color:var(--brass);fill:var(--brass)}
 .ctx-item.is-copied{background:var(--ok-soft);color:var(--sport)}
@@ -1296,7 +1301,6 @@ body.booting .main-content{animation:contentFade .72s var(--ease) .1s both}
 
   const EASE_ENTER = 'cubic-bezier(0.22, 1, 0.36, 1)';
   const EASE_FLUID = 'cubic-bezier(0.32, 0.72, 0, 1)';
-  const EASE_EXIT  = 'cubic-bezier(0.38, 0, 0.22, 1)';
 
   const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   const isDesktop = () => window.innerWidth >= 900;
@@ -2216,6 +2220,13 @@ body.booting .main-content{animation:contentFade .72s var(--ease) .1s both}
     ctxAnims.length = 0;
   }
 
+  function resetCtxItemsStyle() {
+    ctxMenu.querySelectorAll('.ctx-head, .ctx-item').forEach((el) => {
+      el.style.opacity = '';
+      el.style.transform = '';
+    });
+  }
+
   function resetCtxCopyState() {
     clearTimeout(copyCloseTimer);
     ctxCopy.classList.remove('is-copied');
@@ -2227,10 +2238,12 @@ body.booting .main-content{animation:contentFade .72s var(--ease) .1s both}
     const it = ITEMS[id];
     if (!it) return;
     if (isDeskSearching) setDeskSearch(false);
-    cancelCtxAnims();
+
     if (activeCtxPlate) activeCtxPlate.classList.remove('is-menu-open');
     if (activeCtxTrigger && activeCtxTrigger.classList.contains('more-btn')) activeCtxTrigger.classList.remove('is-active');
 
+    cancelCtxAnims();
+    resetCtxItemsStyle();
     ctxToken++;
     resetCtxCopyState();
     ctxLastFocus = document.activeElement;
@@ -2242,7 +2255,13 @@ body.booting .main-content{animation:contentFade .72s var(--ease) .1s both}
     if (activeCtxPlate) activeCtxPlate.classList.add('is-menu-open');
     if (activeCtxTrigger && activeCtxTrigger.classList.contains('more-btn')) activeCtxTrigger.classList.add('is-active');
 
-    const origin = triggerEl ? triggerEl.getBoundingClientRect() : { left: x - 12, top: y - 12, right: x + 12, bottom: y + 12, width: 24, height: 24 };
+    const isDotTrigger = Boolean(triggerEl && triggerEl.classList.contains('more-btn'));
+    const anchorRect = isDotTrigger
+      ? triggerEl.getBoundingClientRect()
+      : { left: x - 12, top: y - 12, right: x + 12, bottom: y + 12, width: 24, height: 24 };
+    const bx = isDotTrigger ? (anchorRect.left + anchorRect.width * 0.5) : x;
+    const by = isDotTrigger ? (anchorRect.top + anchorRect.height * 0.5) : y;
+
     const srcTileLoaded = plateEl && plateEl.querySelector('.site-icon.has-img');
     const url = iconUrl(it.url);
     ctxIconWrap.classList.remove('has-img');
@@ -2270,25 +2289,32 @@ body.booting .main-content{animation:contentFade .72s var(--ease) .1s both}
     const safeTop = isDesktop() ? 76 : 68;
     const safeBot = isDesktop() ? window.innerHeight - 20 : window.innerHeight - 92;
 
-    const left = clamp(origin.right - mw, 12, window.innerWidth - mw - 12);
-    const fitsBelow = origin.bottom + 10 + mh <= safeBot;
-    const fitsAbove = origin.top - 10 - mh >= safeTop;
+    const left = clamp(anchorRect.right - mw + 6, 12, window.innerWidth - mw - 12);
+    const fitsBelow = anchorRect.bottom + 8 + mh <= safeBot;
+    const fitsAbove = anchorRect.top - 8 - mh >= safeTop;
     ctxLastFitsBelow = fitsBelow;
-    const top = fitsBelow ? origin.bottom + 10 : (fitsAbove ? origin.top - 10 - mh : clamp(origin.bottom + 10, safeTop, Math.max(safeTop, safeBot - mh)));
+    const top = fitsBelow
+      ? anchorRect.bottom + 8
+      : (fitsAbove ? anchorRect.top - 8 - mh : clamp(anchorRect.bottom + 8, safeTop, Math.max(safeTop, safeBot - mh)));
 
     ctxMenu.style.left = left.toFixed(1) + 'px';
     ctxMenu.style.top = top.toFixed(1) + 'px';
 
-    const ox = clamp((origin.left + origin.width * 0.5) - left, 20, mw - 20);
-    const oy = fitsBelow ? 0 : mh;
+    const ox = clamp(bx - left, 14, mw - 14);
+    const oy = by - top;
     ctxMenu.style.transformOrigin = `${ox.toFixed(1)}px ${oy.toFixed(1)}px`;
 
-    if (prefersReduced.matches) { ctxMenu.style.opacity = '1'; return; }
+    if (prefersReduced.matches) {
+      ctxMenu.style.opacity = '1';
+      ctxMenu.style.transform = 'scale(1)';
+      return;
+    }
 
     const menuAnim = ctxMenu.animate([
-      { opacity: 0, transform: `translate3d(0,${fitsBelow ? -8 : 8}px,0) scale(0.84)` },
-      { opacity: 1, transform: 'translate3d(0,0,0) scale(1)' }
-    ], { duration: 400, easing: EASE_ENTER, fill: 'forwards' });
+      { opacity: 0, transform: 'scale(0.16)' },
+      { opacity: 0.94, transform: 'scale(0.46)', offset: 0.22 },
+      { opacity: 1, transform: 'scale(1)' }
+    ], { duration: 520, easing: EASE_ENTER, fill: 'forwards' });
     ctxAnims.push(menuAnim);
 
     const rows = ctxMenu.querySelectorAll('.ctx-head, .ctx-item:not(.is-hidden)');
@@ -2296,7 +2322,7 @@ body.booting .main-content{animation:contentFade .72s var(--ease) .1s both}
       const a = el.animate([
         { opacity: 0, transform: `translate3d(0,${fitsBelow ? -5 : 5}px,0)` },
         { opacity: 1, transform: 'translate3d(0,0,0)' }
-      ], { duration: 360, delay: 55 + i * 32, easing: EASE_ENTER, fill: 'backwards' });
+      ], { duration: 360, delay: 110 + i * 28, easing: EASE_ENTER, fill: 'backwards' });
       ctxAnims.push(a);
     });
 
@@ -2308,6 +2334,10 @@ body.booting .main-content{animation:contentFade .72s var(--ease) .1s both}
     ctxToken++;
     const tok = ctxToken;
     clearTimeout(copyCloseTimer);
+
+    const cs = getComputedStyle(ctxMenu);
+    const startOp = parseFloat(cs.opacity);
+    const startTr = cs.transform && cs.transform !== 'none' ? cs.transform : 'scale(1)';
 
     const closingOrigin = activeCtxPlate;
     const closingTrigger = activeCtxTrigger;
@@ -2327,20 +2357,33 @@ body.booting .main-content{animation:contentFade .72s var(--ease) .1s both}
     if (prefersReduced.matches) {
       ctxMenu.style.visibility = 'hidden';
       ctxMenu.style.opacity = '0';
+      ctxMenu.style.transform = '';
+      resetCtxItemsStyle();
       resetCtxCopyState();
       if (ctxLastFocus && ctxLastFocus.focus) ctxLastFocus.focus();
       ctxLastFocus = null;
       return;
     }
 
+    const rows = ctxMenu.querySelectorAll('.ctx-head, .ctx-item:not(.is-hidden)');
+    rows.forEach((el) => {
+      const ra = el.animate([
+        { opacity: parseFloat(getComputedStyle(el).opacity) || 1 },
+        { opacity: 0 }
+      ], { duration: 190, easing: EASE_FLUID, fill: 'forwards' });
+      ctxAnims.push(ra);
+    });
+
     const anim = ctxMenu.animate([
-      { opacity: 1, transform: 'translate3d(0,0,0) scale(1)' },
-      { opacity: 0, transform: `translate3d(0,${ctxLastFitsBelow ? -5 : 5}px,0) scale(0.88)` }
-    ], { duration: 280, easing: EASE_FLUID, fill: 'forwards' });
+      { opacity: isNaN(startOp) ? 1 : startOp, transform: startTr },
+      { opacity: 0.62, transform: 'scale(0.42)', offset: 0.62 },
+      { opacity: 0, transform: 'scale(0.16)' }
+    ], { duration: 400, easing: EASE_FLUID, fill: 'forwards' });
     ctxAnims.push(anim);
     anim.onfinish = () => {
       if (ctxToken !== tok) return;
       cancelCtxAnims();
+      resetCtxItemsStyle();
       ctxMenu.style.visibility = 'hidden';
       ctxMenu.style.opacity = '0';
       ctxMenu.style.transform = '';
@@ -2358,17 +2401,17 @@ body.booting .main-content{animation:contentFade .72s var(--ease) .1s both}
     await copyToClipboard(ITEMS[activeCtxId].url);
     buzz(8);
     ctxCopy.classList.add('is-copied'); ctxCopyLabel.textContent = 'Copiato'; ctxCopyIcon.innerHTML = CHECK_PATH;
-    clearTimeout(copyCloseTimer); copyCloseTimer = setTimeout(() => { if (ctxToken === tok) closeCtx(); }, 540);
+    clearTimeout(copyCloseTimer); copyCloseTimer = setTimeout(() => { if (ctxToken === tok) closeCtx(); }, 560);
   });
   ctxFav.addEventListener('click', () => {
     if (!activeCtxId) return;
     const id = activeCtxId; closeCtx();
-    setTimeout(() => toggleFavorite(id, document.querySelector('.plate[data-id="' + id + '"] .star-btn')), 220);
+    setTimeout(() => toggleFavorite(id, document.querySelector('.plate[data-id="' + id + '"] .star-btn')), 280);
   });
   ctxPinTop.addEventListener('click', () => {
     if (!activeCtxId) return;
     const id = activeCtxId; closeCtx();
-    setTimeout(() => pinFavoriteTop(id), 220);
+    setTimeout(() => pinFavoriteTop(id), 280);
   });
 
   document.addEventListener('keydown', (e) => {
